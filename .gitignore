@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+
+# Ruff
+.ruff_cache/
+
+# Test Reports
+reports/
+test-results/
+allure-results/
+allure-report/
+screenshots/
+videos/
+traces/
+
+# Playwright
+playwright-report/
+test-results/
+
+# Environment Variables
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Credentials (DO NOT COMMIT)
+credentials.yml
+secrets.yml
+*.key
+*.pem

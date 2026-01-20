@@ -1,0 +1,94 @@
+# Environment Configuration for DSR Testing
+# Usage: pytest --env=local (or dev, prod)
+
+local:
+  # Privacy Center URL (main testing entry point)
+  base_url: "http://localhost:3001"
+
+  # Additional local URLs
+  privacy_center_url: "http://localhost:3001"
+  cookie_house_url: "http://localhost:3000"
+  fides_dashboard_url: "http://localhost:8080/login"
+
+  # Browser settings
+  browser: "chromium"
+  headless: true
+  slow_mo: 0  # Set to 0 for speed, increase to 100-500 for debugging
+
+  # Timeouts (in milliseconds) - optimized for speed
+  default_timeout: 15000
+  navigation_timeout: 20000
+  action_timeout: 5000
+
+  # Test data
+  test_email_domain: "@test.local"
+
+  # Credentials (use environment variables in actual testing)
+  # Set these via .env file or export FIDES_USERNAME=your_email
+  fides_username: ""  # Will be read from environment variable
+  fides_password: ""  # Will be read from environment variable
+
+dev:
+  # Privacy Center URL (main testing entry point)
+  base_url: "https://privacy-fides-interview-b9f2.fides-staging.ethyca.com"
+
+  # Dev environment URLs
+  privacy_center_url: "https://privacy-fides-interview-b9f2.fides-staging.ethyca.com"
+  cookie_house_url: "https://cookiehouse-fides-interview-b9f2.fides-staging.ethyca.com"
+  fides_dashboard_url: "https://fides-interview-b9f2.fides-staging.ethyca.com"
+
+  # Browser settings
+  browser: "chromium"
+  headless: false
+  slow_mo: 300
+
+  # Timeouts (in milliseconds)
+  default_timeout: 45000
+  navigation_timeout: 45000
+  action_timeout: 15000
+
+  # Test data
+  test_email_domain: "@test-ethyca.com"
+
+  # Credentials
+  fides_username: ""  # Set via environment variable FIDES_USERNAME
+  fides_password: ""  # Set via environment variable FIDES_PASSWORD
+
+prod:
+  # Placeholder for future production environment
+  base_url: "https://privacy-prod.example.com"
+
+  # Production URLs (to be updated when available)
+  privacy_center_url: "https://privacy-prod.example.com"
+  cookie_house_url: "https://cookiehouse-prod.example.com"
+  fides_dashboard_url: "https://fides-prod.example.com/login"
+
+  # Browser settings
+  browser: "chromium"
+  headless: true  # Production tests should run headless
+  slow_mo: 0
+
+  # Timeouts (in milliseconds)
+  default_timeout: 60000
+  navigation_timeout: 60000
+  action_timeout: 20000
+
+  # Test data
+  test_email_domain: "@prod-test.example.com"
+
+  # Credentials
+  fides_username: ""
+  fides_password: ""
+
+# Global settings (applied to all environments)
+global:
+  screenshot_on_failure: true
+  video_on_failure: false  # Set to true only in CI/CD
+  trace_on_failure: false  # Set to true only for deep debugging
+  retry_attempts: 2
+
+  # Report settings
+  report_dir: "reports"
+  screenshot_dir: "reports/screenshots"
+  video_dir: "reports/videos"
+  trace_dir: "reports/traces"

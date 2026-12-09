@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -61,3 +64,34 @@ def test_prod_live_run_is_rejected(monkeypatch, pytestconfig):
 
     with pytest.raises(pytest.UsageError, match="prod is not supported"):
         pytest_configure(pytestconfig)
+
+
+def test_missing_credentials_are_reported_even_without_browser_binaries(tmp_path):
+    root = Path(__file__).resolve().parents[2]
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "--run-live",
+            "--env=local",
+            "-q",
+            "tests/testsunit/test_dashboard_login.py",
+        ],
+        cwd=root,
+        env={
+            **os.environ,
+            "FIDES_USERNAME": "",
+            "FIDES_PASSWORD": "",
+            "PLAYWRIGHT_BROWSERS_PATH": str(tmp_path),
+            "PYTEST_ADDOPTS": "",
+        },
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert result.stdout.count("Set FIDES_USERNAME and FIDES_PASSWORD") == 3
+    assert "BrowserType.launch" not in result.stdout

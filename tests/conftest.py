@@ -1,4 +1,5 @@
 import os
+from functools import cache
 
 import pytest
 
@@ -50,13 +51,20 @@ def pytest_collection_modifyitems(config, items):
 
 @pytest.fixture(scope="session")
 def environment(pytestconfig):
+    return _environment(pytestconfig)
+
+
+@cache
+def _environment(pytestconfig):
     return Config(_target_environment(pytestconfig))
 
 
-@pytest.fixture(autouse=True)
-def require_dashboard_credentials(request):
-    if request.node.get_closest_marker("dashboard_auth") is not None:
-        environment = request.getfixturevalue("environment")
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item):
+    if item.config.getoption("--run-live") and item.get_closest_marker(
+        "dashboard_auth"
+    ):
+        environment = _environment(item.config)
         if not (environment.fides_username.strip() and environment.fides_password):
             pytest.fail(
                 "Set FIDES_USERNAME and FIDES_PASSWORD to run authenticated dashboard tests.",

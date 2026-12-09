@@ -4,10 +4,10 @@ Supports local, dev, and prod environments via YAML configuration.
 """
 import os
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import yaml
-from dotenv import load_dotenv
+from dotenv import dotenv_values
 
 
 class Config:
@@ -26,7 +26,7 @@ class Config:
         self.env = env
         self.config_path = Path(__file__).parent / "environments.yml"
         self._config = self._load_config()
-        self._load_environment_variables()
+        self._load_credentials()
 
     def _load_config(self) -> dict[str, Any]:
         """
@@ -42,11 +42,11 @@ class Config:
         if not self.config_path.exists():
             raise FileNotFoundError(f"Config file not found: {self.config_path}")
 
-        with open(self.config_path) as file:
+        with self.config_path.open(encoding="utf-8") as file:
             config = yaml.safe_load(file)
 
-        if self.env not in config:
-            available_envs = ', '.join(config.keys())
+        if self.env == "global" or self.env not in config:
+            available_envs = ', '.join(key for key in config if key != "global")
             raise ValueError(
                 f"Environment '{self.env}' not found in config. "
                 f"Available environments: {available_envs}"
@@ -59,13 +59,11 @@ class Config:
 
         return env_config
 
-    def _load_environment_variables(self):
+    def _load_credentials(self):
         """Load credentials from environment variables or .env file."""
-        load_dotenv()
-
-        # Override credentials from environment variables if available
-        self._config['fides_username'] = os.getenv('FIDES_USERNAME', self._config.get('fides_username', ''))
-        self._config['fides_password'] = os.getenv('FIDES_PASSWORD', self._config.get('fides_password', ''))
+        dotenv = dotenv_values(self.config_path.parent.parent / ".env", interpolate=False)
+        for name in ("FIDES_USERNAME", "FIDES_PASSWORD"):
+            self._config[name.lower()] = os.getenv(name, dotenv.get(name) or "")
 
     @property
     def base_url(self) -> str:
@@ -132,36 +130,6 @@ class Config:
         """Get Fides dashboard password."""
         return self._config.get('fides_password', '')
 
-    @property
-    def screenshot_on_failure(self) -> bool:
-        """Check if screenshots should be captured on test failure."""
-        return self._config.get('screenshot_on_failure', True)
-
-    @property
-    def video_on_failure(self) -> bool:
-        """Check if videos should be recorded on test failure."""
-        return self._config.get('video_on_failure', True)
-
-    @property
-    def trace_on_failure(self) -> bool:
-        """Check if traces should be captured on test failure."""
-        return self._config.get('trace_on_failure', True)
-
-    @property
-    def report_dir(self) -> str:
-        """Get report directory path."""
-        return self._config.get('report_dir', 'reports')
-
-    @property
-    def screenshot_dir(self) -> str:
-        """Get screenshot directory path."""
-        return self._config.get('screenshot_dir', 'reports/screenshots')
-
-    @property
-    def retry_attempts(self) -> int:
-        """Get number of retry attempts for failed tests."""
-        return self._config.get('retry_attempts', 2)
-
     def get(self, key: str, default: Any = None) -> Any:
         """
         Get configuration value by key.
@@ -184,7 +152,7 @@ class Config:
 _config_instance = None
 
 
-def get_config(env: Optional[str] = None) -> Config:
+def get_config(env: str | None = None) -> Config:
     """
     Get or create Config singleton instance.
 

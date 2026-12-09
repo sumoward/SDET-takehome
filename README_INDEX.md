@@ -221,9 +221,7 @@ pip install -r requirements.txt
 # 4. Install browsers
 playwright install
 
-# 5. Set credentials (optional for dashboard tests)
-export FIDES_USERNAME=root_user
-export FIDES_PASSWORD=Testpassword1!
+# 5. Set credentials for authenticated dashboard tests (see README.md)
 
 # 6. Run tests
 pytest --env=dev  # Staging environment
@@ -235,7 +233,6 @@ pytest -m smoke   # Quick smoke tests only
 ### Assumptions Made
 
 1. **Test Environment Access**: Dev/staging environment is accessible and stable
-2. **Credentials**: Dashboard credentials remain consistent (`root_user` / `Testpassword1!`)
 3. **URL Stability**: Application URLs don't change without configuration updates
 4. **Data Persistence**: Test data persists in staging environment (no auto-cleanup)
 5. **Email Verification**: Download package tests assume dashboard UI provides download links (Option A)

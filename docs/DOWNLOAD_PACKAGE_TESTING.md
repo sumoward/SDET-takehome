@@ -271,8 +271,7 @@ def verify_json_contents(json_path: str, test_email: str):
 ```bash
 # Required environment variables
 export MAILINATOR_API_KEY=your_api_key_here
-export FIDES_USERNAME=root_user
-export FIDES_PASSWORD=Testpassword1!
+# Set FIDES_USERNAME and FIDES_PASSWORD as described in README.md.
 
 # Install additional dependencies
 pip install beautifulsoup4

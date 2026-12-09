@@ -125,11 +125,7 @@ pytest -v
 - **Note**: Option B (full email integration) documented for future enhancement
 
 ### 3. Dashboard Credentials Required
-- Set environment variables for dashboard tests:
-  ```bash
-  export FIDES_USERNAME=root_user
-  export FIDES_PASSWORD=Testpassword1!
-  ```
+- Set `FIDES_USERNAME` and `FIDES_PASSWORD` as described in the [README](../README.md).
 
 ---
 
@@ -284,8 +280,6 @@ page.locator("button[type='submit']").first.click()
 
 ### Local Environment:
 - Dashboard: http://localhost:8080/login
-- Username: `root_user`
-- Password: `Testpassword1!`
 
 ### Dev/Staging Environment:
 - Dashboard: https://fides-interview-b9f2.fides-staging.ethyca.com

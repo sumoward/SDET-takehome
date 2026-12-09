@@ -8,6 +8,8 @@ Examples:
     pytest tests/testsunit/test_dashboard_login.py -v                    # Local
     pytest tests/testsunit/test_dashboard_login.py -v --env=dev          # Dev
 """
+from contextlib import suppress
+
 import pytest
 from playwright.sync_api import Page
 
@@ -16,13 +18,10 @@ from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
-# Dashboard credentials
-DASHBOARD_USERNAME = "root_user"
-DASHBOARD_PASSWORD = "Testpassword1!"
-
 
 @pytest.mark.smoke
 @pytest.mark.dashboard
+@pytest.mark.dashboard_auth
 class TestDashboardLogin:
     """Test suite for Fides Dashboard login functionality."""
 
@@ -34,10 +33,6 @@ class TestDashboardLogin:
     ):
         """
         Test that dashboard login works with provided credentials.
-
-        Credentials:
-        - Username: root_user
-        - Password: Testpassword1!
 
         Steps:
         1. Navigate to Fides Dashboard login page
@@ -52,7 +47,6 @@ class TestDashboardLogin:
 
         logger.info(f"Testing dashboard login on {environment.env} environment")
         logger.info(f"URL: {fides_dashboard_url}")
-        logger.info(f"Username: {DASHBOARD_USERNAME}")
 
         # Navigate to login page first
         page.goto(fides_dashboard_url)
@@ -99,10 +93,9 @@ class TestDashboardLogin:
         logger.info("Login form elements found")
 
         # Fill in credentials
-        username_field.fill(DASHBOARD_USERNAME)
-        logger.info(f"Entered username: {DASHBOARD_USERNAME}")
+        username_field.fill(environment.fides_username)
 
-        password_field.fill(DASHBOARD_PASSWORD)
+        password_field.fill(environment.fides_password)
         logger.info("Entered password")
 
         # Click login button and wait for response
@@ -202,10 +195,8 @@ class TestDashboardLogin:
 
         # Clear any existing session to ensure clean test state
         page.context.clear_cookies()
-        try:
+        with suppress(Exception):
             page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
-        except Exception:
-            pass
 
         # Reload page after clearing storage
         page.reload()
@@ -224,8 +215,8 @@ class TestDashboardLogin:
             "button:has-text('Sign in'), input[type='submit']"
         ).first
 
-        username_field.fill(DASHBOARD_USERNAME)
-        password_field.fill(DASHBOARD_PASSWORD)
+        username_field.fill(environment.fides_username)
+        password_field.fill(environment.fides_password)
         login_button.click()
 
         page.wait_for_load_state("domcontentloaded", timeout=10000)
@@ -335,10 +326,8 @@ class TestDashboardLogin:
 
         # Clear any existing session to ensure clean test state
         page.context.clear_cookies()
-        try:
+        with suppress(Exception):
             page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
-        except Exception:
-            pass
 
         # Reload page after clearing storage
         page.reload()
@@ -357,8 +346,8 @@ class TestDashboardLogin:
             "button:has-text('Sign in'), input[type='submit']"
         ).first
 
-        username_field.fill(DASHBOARD_USERNAME)
-        password_field.fill(DASHBOARD_PASSWORD)
+        username_field.fill(environment.fides_username)
+        password_field.fill(environment.fides_password)
         login_button.click()
 
         page.wait_for_load_state("domcontentloaded", timeout=10000)

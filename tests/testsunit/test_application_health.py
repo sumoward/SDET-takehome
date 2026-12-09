@@ -311,7 +311,7 @@ class TestFidesDashboardHealth:
             # Neither login form nor dashboard found
             logger.error(f"Neither login form nor dashboard content found at {current_url}")
             logger.error("This may indicate the page failed to load properly")
-            assert False, "Either login form or dashboard content should be present"
+            pytest.fail("Either login form or dashboard content should be present")
 
         logger.test_end("test_fides_dashboard_shows_login", "PASSED")
 

@@ -1,0 +1,63 @@
+from pathlib import Path
+
+import pytest
+
+from config.config import Config
+from tests.conftest import pytest_configure
+
+
+@pytest.fixture
+def config_root(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        "config.config.__file__", str(tmp_path / "config" / "config.py")
+    )
+    (tmp_path / "config").mkdir()
+    source = Path(__file__).resolve().parents[2] / "config" / "environments.yml"
+    (tmp_path / "config" / source.name).write_text(
+        source.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    monkeypatch.delenv("FIDES_USERNAME", raising=False)
+    monkeypatch.delenv("FIDES_PASSWORD", raising=False)
+    return tmp_path
+
+
+@pytest.mark.parametrize("name", ["local", "dev", "prod"])
+def test_profiles_do_not_supply_credentials(config_root, name):
+    config = Config(name)
+
+    assert config.fides_username == config.fides_password == ""
+    assert config.base_url.startswith(("http://", "https://"))
+    assert config.navigation_timeout > 0
+
+
+def test_credentials_are_local_and_environment_takes_precedence(
+    config_root, monkeypatch
+):
+    (config_root / ".env").write_text(
+        "FIDES_USERNAME=local-placeholder\nFIDES_PASSWORD=local-placeholder\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("FIDES_USERNAME", "environment-placeholder")
+
+    config = Config("local")
+
+    assert config.fides_username == "environment-placeholder"
+    assert config.fides_password == "local-placeholder"
+    assert "local-placeholder" not in repr(config)
+    monkeypatch.setenv("FIDES_PASSWORD", "")
+    assert Config("local").fides_password == ""
+
+
+@pytest.mark.parametrize("name", ["global", "unknown"])
+def test_non_profiles_are_rejected(config_root, name):
+    with pytest.raises(ValueError, match="Available environments:"):
+        Config(name)
+
+
+def test_prod_live_run_is_rejected(monkeypatch, pytestconfig):
+    monkeypatch.setenv("PYTEST_ENV", "prod")
+    monkeypatch.setattr(pytestconfig.option, "run_live", True)
+    monkeypatch.setattr(pytestconfig.option, "env", None)
+
+    with pytest.raises(pytest.UsageError, match="prod is not supported"):
+        pytest_configure(pytestconfig)

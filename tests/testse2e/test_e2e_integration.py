@@ -9,6 +9,9 @@ Examples:
     pytest tests/testse2e/test_e2e_integration.py -v                    # Local
     pytest tests/testse2e/test_e2e_integration.py -v --env=dev          # Dev
 """
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import pytest
 from faker import Faker
 from playwright.sync_api import Page
@@ -19,23 +22,21 @@ from utils.logger import get_logger
 fake = Faker()
 logger = get_logger(__name__)
 
-# Dashboard credentials
-DASHBOARD_USERNAME = "root_user"
-DASHBOARD_PASSWORD = "Testpassword1!"
-
 
 @pytest.mark.integration
 @pytest.mark.slow
 class TestEndToEndIntegration:
     """End-to-end integration tests across all applications."""
 
+    @pytest.mark.dashboard_auth
     def test_complete_access_request_workflow(
         self,
         page: Page,
         cookie_house_url: str,
         privacy_center_url: str,
         fides_dashboard_url: str,
-        environment
+        environment,
+        test_data_generator,
     ):
         """
         Test complete access request workflow across all systems.
@@ -53,7 +54,7 @@ class TestEndToEndIntegration:
         logger.info(f"Testing complete access request workflow on {environment.env}")
 
         # Generate test data
-        test_email = fake.email()
+        test_email = test_data_generator.generate_unique_email()
         test_first_name = fake.first_name()
         test_last_name = fake.last_name()
 
@@ -176,8 +177,8 @@ class TestEndToEndIntegration:
         ).first
 
         if username_field.count() > 0 and password_field.count() > 0:
-            username_field.fill(DASHBOARD_USERNAME)
-            password_field.fill(DASHBOARD_PASSWORD)
+            username_field.fill(environment.fides_username)
+            password_field.fill(environment.fides_password)
             login_button.click()
             page.wait_for_load_state("domcontentloaded", timeout=10000)
             logger.info("✓ Logged into Dashboard")
@@ -203,13 +204,13 @@ class TestEndToEndIntegration:
                     logger.info(f"✓ Searched for {test_email}")
 
                 # Look for the request in the table
-                request_row = page.locator(f"text=/{test_email}/i").first
+                request_row = page.get_by_role("row").filter(has=page.get_by_text(test_email, exact=True))
 
-                if request_row.count() > 0:
+                if request_row.count() == 1:
                     logger.info(f"✓ Found request for {test_email}")
 
                     # Look for approve button
-                    approve_button = page.locator(
+                    approve_button = request_row.locator(
                         "button:has-text('Approve'), button:has-text('Accept')"
                     ).first
 
@@ -219,7 +220,7 @@ class TestEndToEndIntegration:
                         logger.info("✓ Clicked approve button")
 
                         # Confirm if needed
-                        confirm_button = page.locator(
+                        confirm_button = page.get_by_role("dialog").locator(
                             "button:has-text('Confirm'), button:has-text('Yes')"
                         ).first
 
@@ -241,13 +242,15 @@ class TestEndToEndIntegration:
 
         logger.test_end("test_complete_access_request_workflow", "PASSED")
 
+    @pytest.mark.dashboard_auth
     def test_complete_erasure_request_workflow(
         self,
         page: Page,
         cookie_house_url: str,
         privacy_center_url: str,
         fides_dashboard_url: str,
-        environment
+        environment,
+        test_data_generator,
     ):
         """
         Test complete erasure request workflow across all systems.
@@ -265,7 +268,7 @@ class TestEndToEndIntegration:
         logger.info(f"Testing complete erasure request workflow on {environment.env}")
 
         # Generate test data
-        test_email = fake.email()
+        test_email = test_data_generator.generate_unique_email()
         test_first_name = fake.first_name()
 
         logger.info("=== STEP 1: Create identity in Cookie House ===")
@@ -352,8 +355,8 @@ class TestEndToEndIntegration:
         login_button = page.locator("button[type='submit']").first
 
         if username_field.count() > 0:
-            username_field.fill(DASHBOARD_USERNAME)
-            password_field.fill(DASHBOARD_PASSWORD)
+            username_field.fill(environment.fides_username)
+            password_field.fill(environment.fides_password)
             login_button.click()
             page.wait_for_load_state("domcontentloaded", timeout=10000)
             logger.info("✓ Logged into Dashboard")
@@ -367,12 +370,12 @@ class TestEndToEndIntegration:
                 logger.info("✓ Navigated to requests page")
 
                 # Find and approve erasure request
-                request_row = page.locator(f"text=/{test_email}/i").first
+                request_row = page.get_by_role("row").filter(has=page.get_by_text(test_email, exact=True))
 
-                if request_row.count() > 0:
+                if request_row.count() == 1:
                     logger.info(f"✓ Found erasure request for {test_email}")
 
-                    approve_button = page.locator(
+                    approve_button = request_row.locator(
                         "button:has-text('Approve')"
                     ).first
 
@@ -390,7 +393,8 @@ class TestEndToEndIntegration:
         page: Page,
         cookie_house_url: str,
         privacy_center_url: str,
-        environment
+        environment,
+        test_data_generator,
     ):
         """
         Test that data is consistent across Cookie House and Privacy Center.
@@ -408,7 +412,7 @@ class TestEndToEndIntegration:
         logger.info(f"Testing data consistency on {environment.env}")
 
         # Generate test data
-        test_email = fake.email()
+        test_email = test_data_generator.generate_unique_email()
         test_first_name = fake.first_name()
 
         logger.info("=== Creating identity in Cookie House ===")
@@ -483,7 +487,8 @@ class TestEndToEndIntegration:
         self,
         page: Page,
         privacy_center_url: str,
-        environment
+        environment,
+        test_data_generator,
     ):
         """
         Test multi-step request process with email verification.
@@ -500,7 +505,7 @@ class TestEndToEndIntegration:
 
         logger.info(f"Testing multi-step request on {environment.env}")
 
-        test_email = fake.email()
+        test_email = test_data_generator.generate_unique_email()
 
         logger.info("=== Submitting initial request ===")
 
@@ -550,13 +555,15 @@ class TestEndToEndIntegration:
 
         logger.test_end("test_multi_step_request_with_verification", "PASSED")
 
+    @pytest.mark.dashboard_auth
     def test_download_data_package_after_approval(
         self,
         page: Page,
         cookie_house_url: str,
         privacy_center_url: str,
         fides_dashboard_url: str,
-        environment
+        environment,
+        test_data_generator,
     ):
         """
         Test download data package after CSR approval.
@@ -578,7 +585,7 @@ class TestEndToEndIntegration:
         logger.info(f"Testing download package workflow on {environment.env}")
 
         # Generate test data
-        test_email = fake.email()
+        test_email = test_data_generator.generate_unique_email()
         test_first_name = fake.first_name()
         test_last_name = fake.last_name()
 
@@ -681,8 +688,8 @@ class TestEndToEndIntegration:
         ).first
 
         if username_field.count() > 0 and password_field.count() > 0:
-            username_field.fill(DASHBOARD_USERNAME)
-            password_field.fill(DASHBOARD_PASSWORD)
+            username_field.fill(environment.fides_username)
+            password_field.fill(environment.fides_password)
             login_button.click()
             page.wait_for_load_state("domcontentloaded", timeout=10000)
             logger.info("✓ Logged into Dashboard")
@@ -708,13 +715,13 @@ class TestEndToEndIntegration:
                     logger.info(f"✓ Searched for {test_email}")
 
                 # Find and approve the request
-                request_row = page.locator(f"tr:has-text('{test_email}')").first
+                request_row = page.get_by_role("row").filter(has=page.get_by_text(test_email, exact=True))
 
-                if request_row.count() > 0:
+                if request_row.count() == 1:
                     logger.info(f"✓ Found request for {test_email}")
 
                     # Click on the row or approve button
-                    approve_button = page.locator(
+                    approve_button = request_row.locator(
                         "button:has-text('Approve'), button:has-text('Accept')"
                     ).first
 
@@ -724,7 +731,7 @@ class TestEndToEndIntegration:
                         logger.info("✓ Clicked approve button")
 
                         # Confirm if modal appears
-                        confirm_button = page.locator(
+                        confirm_button = page.get_by_role("dialog").locator(
                             "button:has-text('Confirm'), button:has-text('Yes')"
                         ).first
 
@@ -741,7 +748,9 @@ class TestEndToEndIntegration:
                         logger.info("✓ Opened request details")
 
                         # Look for approve in detail view
-                        approve_detail = page.locator(
+                        approve_detail = page.get_by_role("main").filter(
+                            has=page.get_by_text(test_email, exact=True)
+                        ).locator(
                             "button:has-text('Approve')"
                         ).first
                         if approve_detail.count() > 0:
@@ -790,14 +799,12 @@ class TestEndToEndIntegration:
                 logger.warning(f"Unexpected file format: {filename}")
 
             # Save download to verify it's not empty (optional)
-            import tempfile
-            import os
-            with tempfile.TemporaryDirectory() as temp_dir:
-                download_path = os.path.join(temp_dir, download.suggested_filename)
+            with TemporaryDirectory() as temp_dir:
+                download_path = Path(temp_dir) / "data-package"
                 download.save_as(download_path)
 
                 # Check file size
-                file_size = os.path.getsize(download_path)
+                file_size = download_path.stat().st_size
                 logger.info(f"✓ Downloaded file size: {file_size} bytes")
 
                 assert file_size > 0, "Downloaded file is empty"

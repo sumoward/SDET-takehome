@@ -4,7 +4,7 @@ Provides methods to generate realistic test data for DSR testing.
 """
 import random
 from datetime import datetime
-from typing import Optional
+from uuid import uuid4
 
 from faker import Faker
 
@@ -14,55 +14,46 @@ class TestDataGenerator:
     Generator for test data used in DSR workflows.
     """
 
-    def __init__(self, locale: str = 'en_US', seed: Optional[int] = None):
+    def __init__(self, locale: str = 'en_US', seed: int | None = None, *, email_domain: str = "example.com"):
         """
         Initialize test data generator.
 
         Args:
             locale: Faker locale for data generation.
             seed: Random seed for reproducible data generation.
+            email_domain: Default domain for synthetic addresses.
         """
         self.faker = Faker(locale)
-        if seed:
-            Faker.seed(seed)
-            random.seed(seed)
+        self.email_domain = email_domain.lstrip("@")
+        self.random = random.Random(seed)
+        if seed is not None:
+            self.faker.seed_instance(seed)
 
-    def generate_email(self, domain: Optional[str] = None) -> str:
+    def generate_email(self, domain: str | None = None) -> str:
         """
         Generate a random email address.
 
         Args:
-            domain: Email domain. If None, uses faker default.
+            domain: Email domain. If None, uses the configured synthetic domain.
 
         Returns:
             Generated email address.
         """
-        if domain:
-            username = self.faker.user_name()
-            # Remove @ symbol if included in domain
-            domain = domain.lstrip('@')
-            return f"{username}@{domain}"
-        return self.faker.email()
+        return f"{self.faker.user_name()}@{(domain or self.email_domain).lstrip('@')}"
 
-    def generate_unique_email(self, domain: Optional[str] = None) -> str:
+    def generate_unique_email(self, domain: str | None = None) -> str:
         """
-        Generate a unique email with timestamp.
+        Generate a unique email independent of time and random seed.
 
         Args:
-            domain: Email domain. If None, uses faker default.
+            domain: Email domain. If None, uses the configured synthetic domain.
 
         Returns:
-            Unique email address with timestamp.
+            Unique email address.
         """
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-        username = f"test_{timestamp}"
+        return f"test_{uuid4().hex}@{(domain or self.email_domain).lstrip('@')}"
 
-        if domain:
-            domain = domain.lstrip('@')
-            return f"{username}@{domain}"
-        return f"{username}@example.com"
-
-    def generate_user_data(self, email_domain: Optional[str] = None) -> dict[str, str]:
+    def generate_user_data(self, email_domain: str | None = None) -> dict[str, str]:
         """
         Generate complete user data for identity submission.
 
@@ -100,7 +91,7 @@ class TestDataGenerator:
             "user@example",
             ""
         ]
-        return random.choice(invalid_formats)
+        return self.random.choice(invalid_formats)
 
     def generate_dsr_request_data(self, request_type: str = "access") -> dict[str, str]:
         """
@@ -120,7 +111,7 @@ class TestDataGenerator:
             'description': f"Test {request_type} request generated on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
         }
 
-    def generate_multiple_users(self, count: int, email_domain: Optional[str] = None) -> list[dict[str, str]]:
+    def generate_multiple_users(self, count: int, email_domain: str | None = None) -> list[dict[str, str]]:
         """
         Generate multiple user data sets.
 
@@ -163,7 +154,7 @@ class TestDataGenerator:
 _generator_instance = None
 
 
-def get_test_data_generator(locale: str = 'en_US', seed: Optional[int] = None) -> TestDataGenerator:
+def get_test_data_generator(locale: str = 'en_US', seed: int | None = None) -> TestDataGenerator:
     """
     Get or create TestDataGenerator singleton instance.
 

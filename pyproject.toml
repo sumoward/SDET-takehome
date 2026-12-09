@@ -5,8 +5,8 @@
 line-length = 88
 indent-width = 4
 
-# Target Python 3.9+
-target-version = "py39"
+# Target Python 3.10+
+target-version = "py310"
 
 # Exclude common directories
 exclude = [
@@ -75,10 +75,3 @@ lines-after-imports = 2
 [tool.ruff.lint.pydocstyle]
 # Docstring conventions
 convention = "google"
-
-[tool.pytest.ini_options]
-# Pytest configuration (can also be in pytest.ini)
-testpaths = ["tests"]
-python_files = ["test_*.py"]
-python_classes = ["Test*"]
-python_functions = ["test_*"]

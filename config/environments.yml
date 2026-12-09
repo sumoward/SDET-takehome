@@ -23,10 +23,6 @@ local:
   # Test data
   test_email_domain: "@test.local"
 
-  # Credentials (use environment variables in actual testing)
-  # Set these via .env file or export FIDES_USERNAME=your_email
-  fides_username: ""  # Will be read from environment variable
-  fides_password: ""  # Will be read from environment variable
 
 dev:
   # Privacy Center URL (main testing entry point)
@@ -50,15 +46,12 @@ dev:
   # Test data
   test_email_domain: "@test-ethyca.com"
 
-  # Credentials
-  fides_username: ""  # Set via environment variable FIDES_USERNAME
-  fides_password: ""  # Set via environment variable FIDES_PASSWORD
 
 prod:
   # Placeholder for future production environment
   base_url: "https://privacy-prod.example.com"
 
-  # Production URLs (to be updated when available)
+  # Non-runnable production placeholders
   privacy_center_url: "https://privacy-prod.example.com"
   cookie_house_url: "https://cookiehouse-prod.example.com"
   fides_dashboard_url: "https://fides-prod.example.com/login"
@@ -75,20 +68,3 @@ prod:
 
   # Test data
   test_email_domain: "@prod-test.example.com"
-
-  # Credentials
-  fides_username: ""
-  fides_password: ""
-
-# Global settings (applied to all environments)
-global:
-  screenshot_on_failure: true
-  video_on_failure: false  # Set to true only in CI/CD
-  trace_on_failure: false  # Set to true only for deep debugging
-  retry_attempts: 2
-
-  # Report settings
-  report_dir: "reports"
-  screenshot_dir: "reports/screenshots"
-  video_dir: "reports/videos"
-  trace_dir: "reports/traces"

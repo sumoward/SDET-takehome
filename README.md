@@ -1,4 +1,46 @@
-# Ethyca Technical Challenge -- Software Development Engineer in Test (SDET)
+# SDET Take-home: Data Subject Request workflows
+
+This Python and Playwright suite explores access and erasure Data Subject Requests (DSRs) across Cookie House (identity submission), the Privacy Center (request intake), and the Fides dashboard (CSR review). The original challenge is preserved below.
+
+## Quick start: offline checks
+
+Use Python 3.10 or newer. On macOS/Linux, from the repository root:
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m ruff check .
+python -m pytest -q
+```
+
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. The default pytest run checks the configuration and synthetic-data helpers and skips live browser tests. GitHub Actions runs the same checks without installing browsers or using credentials. To enable optional Git hooks, run `pre-commit install`.
+
+## Run live scenarios only in a disposable test tenant
+
+1. Configure the application URLs and a synthetic email domain you control in `config/environments.yml`. The `local` profile points to loopback; replace the original challenge URLs in `dev` with your own authorized test deployment. The production profile is not runnable.
+2. For authenticated dashboard scenarios, copy `.env.example` to `.env` and set `FIDES_USERNAME` and `FIDES_PASSWORD` to a least-privileged test account. Exported variables override the file. Do not commit credentials. Rotate previously committed credentials if they were ever valid.
+3. Install Chromium and explicitly enable the live suite:
+
+```sh
+python -m playwright install chromium
+python -m pytest --run-live --env=local -m health
+python -m pytest --run-live --env=local tests/testsintegration tests/testse2e
+```
+
+`--env` overrides `PYTEST_ENV`, which defaults to `local`. Use `--browser`, `--headed`, or `--slowmo` to override Playwright defaults. Screenshots, videos, and traces are off by default; opt in with Playwright's `--screenshot=only-on-failure`, `--video=retain-on-failure`, or `--tracing=retain-on-failure`. Treat artifacts and logs as sensitive.
+
+Live tests can create identities, submit access or erasure requests, and approve or reject requests. Browser isolation does not clean up server-side records. Use only synthetic data and reset or discard the tenant afterward. The legacy `tests/testsunit` directory contains **live** health, discovery, and login checks; offline tests are in `tests/offline`.
+
+## Coverage and limitations
+
+The automated scenarios probe identity submission, intake and validation, and dashboard review. Exploratory tests can log a missing control rather than fail; a passing run is not proof of every acceptance criterion. The package check observes dashboard behavior, not delivery to a consumer or the correctness of its contents. Full acceptance needs stable request-specific assertions, an isolated mailbox, and a tenant reset process.
+
+[Historical documentation index](README_INDEX.md) — historical command examples may omit the new `--run-live` flag; use this README for current setup.
+
+---
+
+## Original Ethyca technical challenge
 
 ## Overview
 

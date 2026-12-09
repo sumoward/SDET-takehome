@@ -23,17 +23,14 @@ from utils.logger import get_logger
 fake = Faker()
 logger = get_logger(__name__)
 
-# Dashboard credentials
-DASHBOARD_USERNAME = "root_user"
-DASHBOARD_PASSWORD = "Testpassword1!"
-
 
 @pytest.mark.integration
 @pytest.mark.dashboard
+@pytest.mark.dashboard_auth
 class TestCSRApprovalWorkflow:
     """Test suite for CSR approval workflows in the Fides Dashboard."""
 
-    def login_to_dashboard(self, page: Page, dashboard_url: str):
+    def login_to_dashboard(self, page: Page, dashboard_url: str, environment):
         """Helper method to login to the dashboard."""
         logger.info("Logging into Fides Dashboard")
         page.goto(dashboard_url)
@@ -52,8 +49,8 @@ class TestCSRApprovalWorkflow:
             "button:has-text('Sign in'), input[type='submit']"
         ).first
 
-        username_field.fill(DASHBOARD_USERNAME)
-        password_field.fill(DASHBOARD_PASSWORD)
+        username_field.fill(environment.fides_username)
+        password_field.fill(environment.fides_password)
         login_button.click()
 
         page.wait_for_load_state("domcontentloaded", timeout=10000)
@@ -81,7 +78,7 @@ class TestCSRApprovalWorkflow:
         logger.info(f"Testing CSR view pending requests on {environment.env}")
 
         # Login
-        self.login_to_dashboard(page, fides_dashboard_url)
+        self.login_to_dashboard(page, fides_dashboard_url, environment)
 
         # Look for navigation to requests/privacy requests
         # Common patterns: "Requests", "Privacy Requests", "Data Requests", etc.
@@ -147,7 +144,8 @@ class TestCSRApprovalWorkflow:
         page: Page,
         privacy_center_url: str,
         fides_dashboard_url: str,
-        environment
+        environment,
+        test_data_generator,
     ):
         """
         Test complete workflow: User submits access request → CSR approves it.
@@ -167,7 +165,7 @@ class TestCSRApprovalWorkflow:
         logger.info(f"Testing CSR approval workflow on {environment.env}")
 
         # Generate test data
-        test_email = fake.email()
+        test_email = test_data_generator.generate_unique_email()
         test_name = fake.name()
 
         logger.info(f"Test email: {test_email}")
@@ -216,7 +214,7 @@ class TestCSRApprovalWorkflow:
 
         # Step 2: Login to Dashboard
         logger.info("Step 2: Logging into Dashboard as CSR")
-        self.login_to_dashboard(page, fides_dashboard_url)
+        self.login_to_dashboard(page, fides_dashboard_url, environment)
 
         # Step 3: Navigate to pending requests
         logger.info("Step 3: Navigating to pending requests")
@@ -235,16 +233,16 @@ class TestCSRApprovalWorkflow:
             logger.info(f"Step 4: Looking for request with email {test_email}")
 
             # Search for the test email in the page
-            request_row = page.locator(f"text=/{test_email}/i").first
+            request_row = page.get_by_role("row").filter(has=page.get_by_text(test_email, exact=True))
 
-            if request_row.count() > 0:
+            if request_row.count() == 1:
                 logger.info(f"✓ Found request with email {test_email}")
 
                 # Step 5: Try to approve
                 logger.info("Step 5: Attempting to approve request")
 
                 # Look for approve button near the request
-                approve_button = page.locator(
+                approve_button = request_row.locator(
                     "button:has-text('Approve'), button:has-text('Accept'), "
                     "[aria-label*='Approve']"
                 ).first
@@ -283,7 +281,8 @@ class TestCSRApprovalWorkflow:
         page: Page,
         privacy_center_url: str,
         fides_dashboard_url: str,
-        environment
+        environment,
+        test_data_generator,
     ):
         """
         Test complete workflow: User submits erasure request → CSR rejects it.
@@ -303,7 +302,7 @@ class TestCSRApprovalWorkflow:
         logger.info(f"Testing CSR rejection workflow on {environment.env}")
 
         # Generate test data
-        test_email = fake.email()
+        test_email = test_data_generator.generate_unique_email()
         test_name = fake.name()
 
         logger.info(f"Test email: {test_email}")
@@ -353,7 +352,7 @@ class TestCSRApprovalWorkflow:
 
         # Step 2: Login to Dashboard
         logger.info("Step 2: Logging into Dashboard as CSR")
-        self.login_to_dashboard(page, fides_dashboard_url)
+        self.login_to_dashboard(page, fides_dashboard_url, environment)
 
         # Step 3: Navigate to pending requests
         logger.info("Step 3: Navigating to pending requests")
@@ -370,16 +369,16 @@ class TestCSRApprovalWorkflow:
             # Step 4: Find the submitted request
             logger.info(f"Step 4: Looking for request with email {test_email}")
 
-            request_row = page.locator(f"text=/{test_email}/i").first
+            request_row = page.get_by_role("row").filter(has=page.get_by_text(test_email, exact=True))
 
-            if request_row.count() > 0:
+            if request_row.count() == 1:
                 logger.info(f"✓ Found request with email {test_email}")
 
                 # Step 5: Try to reject
                 logger.info("Step 5: Attempting to reject request")
 
                 # Look for reject/deny button
-                reject_button = page.locator(
+                reject_button = request_row.locator(
                     "button:has-text('Reject'), button:has-text('Deny'), "
                     "[aria-label*='Reject']"
                 ).first
@@ -390,7 +389,8 @@ class TestCSRApprovalWorkflow:
                     page.wait_for_timeout(1000)
 
                     # Look for reason field
-                    reason_field = page.locator(
+                    dialog = page.get_by_role("dialog")
+                    reason_field = dialog.locator(
                         "textarea, input[name*='reason']"
                     ).first
 
@@ -399,7 +399,7 @@ class TestCSRApprovalWorkflow:
                         logger.info("Entered rejection reason")
 
                     # Confirm rejection
-                    confirm_button = page.locator(
+                    confirm_button = dialog.locator(
                         "button:has-text('Confirm'), button:has-text('Submit')"
                     ).first
 
@@ -455,7 +455,7 @@ class TestCSRApprovalWorkflow:
         logger.info(f"Testing CSR view request details on {environment.env}")
 
         # Login
-        self.login_to_dashboard(page, fides_dashboard_url)
+        self.login_to_dashboard(page, fides_dashboard_url, environment)
 
         # Navigate to requests
         requests_link = page.locator(

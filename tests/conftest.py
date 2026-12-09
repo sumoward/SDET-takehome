@@ -1,4 +1,5 @@
 import os
+import shlex
 from functools import cache
 
 import pytest
@@ -73,12 +74,29 @@ def pytest_runtest_setup(item):
 
 
 @pytest.fixture(scope="session")
-def browser_type_launch_args(browser_type_launch_args, environment):
-    return {
+def browser_type_launch_args(browser_type_launch_args, environment, pytestconfig):
+    launch_args = {
         "headless": environment.headless,
         "slow_mo": environment.slow_mo,
         **browser_type_launch_args,
     }
+    if _slowmo_was_set(pytestconfig):
+        launch_args["slow_mo"] = pytestconfig.getoption("--slowmo")
+    return launch_args
+
+
+def _slowmo_was_set(config):
+    args = [
+        *config.getini("addopts"),
+        *shlex.split(os.getenv("PYTEST_ADDOPTS", "")),
+        *config.invocation_params.args,
+    ]
+    for arg in args:
+        if arg == "--":
+            break
+        if arg == "--slowmo" or arg.startswith("--slowmo="):
+            return True
+    return False
 
 
 @pytest.fixture

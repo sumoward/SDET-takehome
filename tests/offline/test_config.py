@@ -2,11 +2,12 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from config.config import Config
-from tests.conftest import pytest_configure
+from tests.conftest import browser_type_launch_args, pytest_configure
 
 
 @pytest.fixture
@@ -95,3 +96,32 @@ def test_missing_credentials_are_reported_even_without_browser_binaries(tmp_path
     assert result.returncode == 1, result.stdout + result.stderr
     assert result.stdout.count("Set FIDES_USERNAME and FIDES_PASSWORD") == 3
     assert "BrowserType.launch" not in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("args", "env_opts", "ini_opts", "slowmo", "expected"),
+    [
+        ((), "", [], 0, 300),
+        (("--slowmo=0",), "", [], 0, 0),
+        (("--slowmo", "0"), "", [], 0, 0),
+        (("--slowmo=40",), "", [], 40, 40),
+        ((), "--slowmo=0", [], 0, 0),
+        ((), "", ["--slowmo=0"], 0, 0),
+    ],
+)
+def test_dev_slowmo_respects_overrides(
+    monkeypatch, args, env_opts, ini_opts, slowmo, expected
+):
+    monkeypatch.setenv("PYTEST_ADDOPTS", env_opts)
+    config = SimpleNamespace(
+        invocation_params=SimpleNamespace(args=args),
+        getini=lambda name: ini_opts,
+        getoption=lambda name: slowmo,
+    )
+    plugin_args = {"slow_mo": slowmo} if slowmo else {}
+
+    launch_args = browser_type_launch_args.__wrapped__(
+        plugin_args, Config("dev"), config
+    )
+
+    assert launch_args["slow_mo"] == expected

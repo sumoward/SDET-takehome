@@ -94,7 +94,12 @@ def test_missing_credentials_are_reported_even_without_browser_binaries(tmp_path
     )
 
     assert result.returncode == 1, result.stdout + result.stderr
-    assert result.stdout.count("Set FIDES_USERNAME and FIDES_PASSWORD") == 3
+    assert (
+        result.stdout.splitlines().count(
+            "Set FIDES_USERNAME and FIDES_PASSWORD to run authenticated dashboard tests."
+        )
+        == 3
+    )
     assert "BrowserType.launch" not in result.stdout
 
 

@@ -1,5 +1,7 @@
 # SDET Take-home: Data Subject Request workflows
 
+[![Checks](https://github.com/sumoward/SDET-takehome/actions/workflows/checks.yml/badge.svg)](https://github.com/sumoward/SDET-takehome/actions/workflows/checks.yml) [![Playwright](https://img.shields.io/badge/Playwright-Python-2ead33.svg)](pyproject.toml)
+
 This Python and Playwright suite explores access and erasure Data Subject Requests (DSRs) across Cookie House (identity submission), the Privacy Center (request intake), and the Fides dashboard (CSR review). The original challenge is preserved below.
 
 ## Quick start: offline checks

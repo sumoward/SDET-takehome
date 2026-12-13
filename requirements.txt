@@ -1,7 +1,7 @@
 # Core Testing Framework
 pytest==9.0.2
 playwright==1.57.0
-pytest-playwright==0.7.2
+pytest-playwright==0.10.0
 pytest-base-url==2.1.0
 pytest-metadata==3.1.1
 

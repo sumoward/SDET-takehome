@@ -38,6 +38,8 @@ The automated scenarios probe identity submission, intake and validation, and da
 
 [Historical documentation index](README_INDEX.md) — historical command examples may omit the new `--run-live` flag; use this README for current setup.
 
+> **Wiki & Reflections:** See [`wiki/Home.md`](wiki/Home.md) and [`wiki/Lessons-Learned.md`](wiki/Lessons-Learned.md) for lessons learned on AI, Python/Playwright, and Ethyca's take-home challenges.
+
 ---
 
 ## Original Ethyca technical challenge

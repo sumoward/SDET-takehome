@@ -13,7 +13,7 @@ allure-pytest==2.15.2
 pytest-xdist==3.8.0
 
 # Configuration & Data
-pyyaml==6.0.3
+pyyaml==6.0.4
 python-dotenv==1.2.4
 
 # Test Data Generation

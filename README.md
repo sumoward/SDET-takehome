@@ -124,3 +124,14 @@ Please submit your solution as a GitHub repository containing:
 Email the repository link to the hiring manager when complete.
 If you have any questions during the challenge, please don't hesitate to reach out to the hiring manager.
 Good Luck!
+
+## Documentation
+
+- [Project wiki](https://github.com/sumoward/SDET-takehome/wiki)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).

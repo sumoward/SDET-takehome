@@ -10,7 +10,7 @@ pytest-html==4.1.1
 allure-pytest==2.15.2
 
 # Parallel Execution
-pytest-xdist==3.8.0
+pytest-xdist==3.9.0
 
 # Configuration & Data
 pyyaml==6.0.4

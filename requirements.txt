@@ -21,4 +21,4 @@ faker==40.69.0
 
 # Code Quality & Linting
 ruff==0.17.7
-pre-commit==4.5.1
+pre-commit==4.7.0

@@ -7,7 +7,7 @@ pytest-metadata==3.1.1
 
 # Test Reporting
 pytest-html==4.2.0
-allure-pytest==2.15.2
+allure-pytest==2.16.2
 
 # Parallel Execution
 pytest-xdist==3.9.0
